@@ -1,0 +1,212 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.canva.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Authorization:
+                - Bearer REDACTED
+        url: https://api.canva.com/rest/v1/folders/root/items
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"items":[{"type":"folder","folder":{"id":"uploads","name":"Uploads","created_at":1758922246,"updated_at":1758922246}}]}'
+        headers:
+            Accept-Ch:
+                - Sec-CH-UA-Platform-Version
+            Cache-Control:
+                - no-cache, no-store
+            Cf-Cache-Status:
+                - DYNAMIC
+            Cf-Ray:
+                - 9f8223cb5aca8709-AMS
+            Content-Type:
+                - application/json;charset=utf-8
+            Date:
+                - Thu, 07 May 2026 18:03:10 GMT
+            Expires:
+                - Thu, 1 Jan 1970 00:00:00 GMT
+            Nel:
+                - '{"report_to":"cf-nel","success_fraction":0.01,"max_age":604800}'
+            Pragma:
+                - No-cache
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Report-To:
+                - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=REDACTED"}]}'
+            Server:
+                - cloudflare
+            Set-Cookie:
+                - REDACTED
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains; preload
+            Vary:
+                - Origin, accept-encoding
+            X-Content-Type-Options:
+                - nosniff
+            X-Request-Id:
+                - 9f8223cb5aca8709
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 226.447584ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.canva.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Authorization:
+                - Bearer REDACTED
+        url: https://api.canva.com/rest/v1/folders/uploads/items
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"items":[{"type":"image","image":{"type":"image","id":"MAFdemo0001","name":"image.png","tags":[],"created_at":1706688831,"updated_at":1706688832,"thumbnail":{"width":200,"height":124,"url":"https://media.canva.com/REDACTED"}}},{"type":"image","image":{"type":"image","id":"MAFdemo0002","name":"image.png","tags":[],"created_at":1706688357,"updated_at":1706688359,"thumbnail":{"width":200,"height":79,"url":"https://media.canva.com/REDACTED"}}},{"type":"image","image":{"type":"image","id":"MAFdemo0003","name":"image.png","tags":[],"created_at":1706688037,"updated_at":1706688039,"thumbnail":{"width":200,"height":79,"url":"https://media.canva.com/REDACTED"}}},{"type":"image","image":{"type":"image","id":"MAFdemo0004","name":"image.png","tags":[],"created_at":1706687800,"updated_at":1706687802,"thumbnail":{"width":200,"height":79,"url":"https://media.canva.com/REDACTED"}}}]}'
+        headers:
+            Accept-Ch:
+                - Sec-CH-UA-Platform-Version
+            Cache-Control:
+                - no-cache, no-store
+            Cf-Cache-Status:
+                - DYNAMIC
+            Cf-Ray:
+                - 9f8223cccea28709-AMS
+            Content-Type:
+                - application/json;charset=utf-8
+            Date:
+                - Thu, 07 May 2026 18:03:10 GMT
+            Expires:
+                - Thu, 1 Jan 1970 00:00:00 GMT
+            Nel:
+                - '{"report_to":"cf-nel","success_fraction":0.01,"max_age":604800}'
+            Pragma:
+                - No-cache
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Report-To:
+                - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=REDACTED"}]}'
+            Server:
+                - cloudflare
+            Set-Cookie:
+                - REDACTED
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains; preload
+            Vary:
+                - Origin, accept-encoding
+            X-Canva-Trace-Id:
+                - 69fcd3de5f47b8a72c7f4cd085a73b1e
+            X-Content-Type-Options:
+                - nosniff
+            X-Request-Id:
+                - 9f8223cccea28709
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 209.711875ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.canva.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Authorization:
+                - Bearer REDACTED
+        url: https://api.canva.com/rest/v1/folders/uploads/items
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"items":[{"type":"image","image":{"type":"image","id":"MAFdemo0001","name":"image.png","tags":[],"created_at":1706688831,"updated_at":1706688832,"thumbnail":{"width":200,"height":124,"url":"https://media.canva.com/REDACTED"}}},{"type":"image","image":{"type":"image","id":"MAFdemo0002","name":"image.png","tags":[],"created_at":1706688357,"updated_at":1706688359,"thumbnail":{"width":200,"height":79,"url":"https://media.canva.com/REDACTED"}}},{"type":"image","image":{"type":"image","id":"MAFdemo0003","name":"image.png","tags":[],"created_at":1706688037,"updated_at":1706688039,"thumbnail":{"width":200,"height":79,"url":"https://media.canva.com/REDACTED"}}},{"type":"image","image":{"type":"image","id":"MAFdemo0004","name":"image.png","tags":[],"created_at":1706687800,"updated_at":1706687802,"thumbnail":{"width":200,"height":79,"url":"https://media.canva.com/REDACTED"}}}]}'
+        headers:
+            Accept-Ch:
+                - Sec-CH-UA-Platform-Version
+            Cache-Control:
+                - no-cache, no-store
+            Cf-Cache-Status:
+                - DYNAMIC
+            Cf-Ray:
+                - 9f8223ce1ab28709-AMS
+            Content-Type:
+                - application/json;charset=utf-8
+            Date:
+                - Thu, 07 May 2026 18:03:10 GMT
+            Expires:
+                - Thu, 1 Jan 1970 00:00:00 GMT
+            Nel:
+                - '{"report_to":"cf-nel","success_fraction":0.01,"max_age":604800}'
+            Pragma:
+                - No-cache
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Report-To:
+                - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=REDACTED"}]}'
+            Server:
+                - cloudflare
+            Set-Cookie:
+                - REDACTED
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains; preload
+            Vary:
+                - Origin, accept-encoding
+            X-Content-Type-Options:
+                - nosniff
+            X-Request-Id:
+                - 9f8223ce1ab28709
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 194.837334ms
