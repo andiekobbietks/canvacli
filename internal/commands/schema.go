@@ -21,7 +21,8 @@ const schemaCompactJSON = `{
     {"name": "export", "args": ["name|id"], "required_flags": ["format"]},
     {"name": "folders", "args": []},
     {"name": "schema", "flags": ["compact","full","command"]},
-    {"name": "sql", "args": ["query"], "flags": ["limit"]}
+    {"name": "sql", "args": ["query"], "flags": ["limit"]},
+    {"name": "mcp serve", "args": []}
   ],
   "exit_codes": {"0":"success","2":"auth","3":"not_found","4":"network","5":"validation","6":"rate_limited","7":"permission_denied"}
 }`
@@ -39,7 +40,8 @@ const schemaFullJSON = `{
     {"name":"export","summary":"Export design (eager download)","args":["name|id"],"required_flags":["format"],"flags":["output","url-only"],"examples":["canva export 'Q3 Banner' --format pdf"],"error_codes":["design_not_found","validation"]},
     {"name":"folders","summary":"List folders by walking root and uploads"},
     {"name":"schema","summary":"Print this schema","flags":["compact","full","command"]},
-    {"name":"sql","summary":"Read-only SQL against local cache","args":["query"],"flags":["limit"],"examples":["canva sql \"SELECT id,title FROM designs LIMIT 5\""]}
+    {"name":"sql","summary":"Read-only SQL against local cache","args":["query"],"flags":["limit"],"examples":["canva sql \"SELECT id,title FROM designs LIMIT 5\""]},
+    {"name":"mcp serve","summary":"Run an MCP server over stdio for Claude Desktop / Cursor / agents","examples":["canva mcp serve"]}
   ],
   "global_flags": ["json","no-cache","quiet","auto-wait"],
   "exit_codes": {"0":"success","2":"auth_required/auth_revoked","3":"not_found","4":"network","5":"validation","6":"rate_limited","7":"permission_denied"},
