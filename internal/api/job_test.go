@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -50,5 +51,21 @@ func TestPollJob_TimeoutReturnsError(t *testing.T) {
 	_, err := PollJob[fakeResult](context.Background(), c, "/jobs/j1", PollOptions{Initial: 5 * time.Millisecond, Max: 5 * time.Millisecond, Timeout: 50 * time.Millisecond})
 	if err == nil {
 		t.Fatal("expected timeout error")
+	}
+}
+
+// TestPollJob_HTTPErrorStopsPolling: a non-2xx poll response must return
+// the mapped error immediately instead of looping until job_timeout.
+func TestPollJob_HTTPErrorStopsPolling(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer srv.Close()
+
+	c := NewClient("t", WithBaseURL(srv.URL))
+	_, err := PollJob[fakeResult](context.Background(), c, "/jobs/j1", PollOptions{Initial: time.Millisecond, Max: time.Millisecond, Timeout: 5 * time.Second})
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.Code != "not_found" {
+		t.Fatalf("expected not_found APIError, got %v", err)
 	}
 }

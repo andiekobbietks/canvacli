@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"net/url"
 )
@@ -23,15 +22,11 @@ func Paginate[T any](ctx context.Context, c *Client, path string, visit func(T) 
 			}
 			full = path + sep + "continuation=" + url.QueryEscape(cursor)
 		}
-		resp, err := c.doCtx(ctx, http.MethodGet, full, nil)
-		if err != nil {
-			return err
-		}
+		// doJSON status-checks every page, so an error on page 2+ surfaces
+		// as an *APIError instead of looking like an empty last page.
 		var env pageEnvelope[T]
-		decErr := json.NewDecoder(resp.Body).Decode(&env)
-		resp.Body.Close()
-		if decErr != nil {
-			return decErr
+		if err := c.doJSON(ctx, http.MethodGet, full, nil, &env); err != nil {
+			return err
 		}
 		for _, it := range env.Items {
 			if err := visit(it); err != nil {
