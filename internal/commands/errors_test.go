@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"testing"
@@ -31,6 +32,8 @@ func TestClassify(t *testing.T) {
 		{"usage", &usageError{cmdPath: "canva list", err: errors.New("unknown flag: --x")}, "usage", 5, "unknown flag: --x", 0},
 		{"path-like prefix is not a code", errors.New("remove /tmp/x: permission denied"), "error", 1, "remove /tmp/x: permission denied", 0},
 		{"plain", errors.New("boom"), "error", 1, "boom", 0},
+		{"library json prefix", errors.New("json: cannot unmarshal string"), "error", 1, "json: cannot unmarshal string", 0},
+		{"library x509 prefix", errors.New("x509: certificate signed by unknown authority"), "error", 1, "x509: certificate signed by unknown authority", 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -57,3 +60,11 @@ func TestClassify(t *testing.T) {
 type discard struct{}
 
 func (*discard) Write(p []byte) (int, error) { return len(p), nil }
+
+func TestSchemaConstantsAreValidJSON(t *testing.T) {
+	for name, s := range map[string]string{"compact": schemaCompactJSON, "full": schemaFullJSON} {
+		if !json.Valid([]byte(s)) {
+			t.Errorf("%s schema is not valid JSON", name)
+		}
+	}
+}

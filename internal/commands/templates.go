@@ -56,8 +56,13 @@ func NewTemplates() *cobra.Command {
 				defer ch.Close()
 			}
 			id := args[0]
-			// --no-cache: send the argument to the API as a template id.
-			if ch != nil && !flagNoCache {
+			if flagNoCache {
+				// Resolve the name through the API only.
+				id, err = newResolver(ch, c).ResolveTemplate(args[0])
+				if err != nil {
+					return err
+				}
+			} else if ch != nil {
 				if t, _ := ch.FindTemplateByID(id); t != nil {
 					id = t.ID
 				} else {

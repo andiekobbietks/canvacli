@@ -183,3 +183,25 @@ func captureStdout(t *testing.T, fn func()) string {
 	os.Stdout = old
 	return <-done
 }
+
+// TestCLI_ListLimitStopsPaging: once --limit is reached, later pages are not
+// fetched, so an error there cannot fail a request that is already satisfied.
+func TestCLI_ListLimitStopsPaging(t *testing.T) {
+	later := 0
+	fakeCanva(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("continuation") == "" {
+			_, _ = w.Write([]byte(`{"items":[{"id":"D1"},{"id":"D2"}],"continuation":"c2"}`))
+			return
+		}
+		later++
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	_ = captureStdout(t, func() {
+		if stderr, code := runCLI(t, "list", "--limit", "1"); code != 0 {
+			t.Fatalf("exit = %d (stderr %q)", code, stderr)
+		}
+	})
+	if later != 0 {
+		t.Fatalf("fetched %d later pages after --limit was reached", later)
+	}
+}

@@ -2,6 +2,7 @@ package commands
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"time"
 
@@ -46,7 +47,7 @@ to the local design_pages table.`,
 			count := 0
 			err = cl.ListAllPages(ctx, id, func(p api.Page) error {
 				if flagLimit > 0 && count >= flagLimit {
-					return nil
+					return errStopWalk
 				}
 				raw, _ := json.Marshal(p)
 				thumb := ""
@@ -81,6 +82,9 @@ to the local design_pages table.`,
 				count++
 				return output.EmitJSON(os.Stdout, row)
 			})
+			if errors.Is(err, errStopWalk) {
+				return nil
+			}
 			return err
 		},
 	}

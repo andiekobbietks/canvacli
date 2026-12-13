@@ -29,6 +29,10 @@ func validationError(format string, args ...any) error {
 	return &api.APIError{Code: "validation", Message: fmt.Sprintf(format, args...)}
 }
 
+// errStopWalk is returned from a pagination visitor once --limit is
+// reached, so later pages are not fetched; callers treat it as success.
+var errStopWalk = errors.New("stop walk")
+
 // codePrefix matches the stable "code: message" convention used by plain
 // errors such as "auth_required: run `canva login` first".
 var codePrefix = regexp.MustCompile(`(?s)^([a-z][a-z0-9_]*): (.*)$`)
@@ -71,7 +75,9 @@ func classify(err error) output.ErrorEnvelope {
 		}
 	}
 	msg := err.Error()
-	if m := codePrefix.FindStringSubmatch(msg); m != nil {
+	// Only known codes count, so library errors such as "json: ..." or
+	// "x509: ..." don't masquerade as stable codes.
+	if m := codePrefix.FindStringSubmatch(msg); m != nil && output.ExitCodeFor(m[1]) != 1 {
 		return output.ErrorEnvelope{Error: m[1], Message: m[2]}
 	}
 	// cobra's own argument errors are plain strings.

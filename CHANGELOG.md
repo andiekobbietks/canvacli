@@ -16,8 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 - Errors now print the JSON error envelope on stderr and exit with the documented code (2 auth, 3 not found, 4 network/5xx, 5 validation/usage, 6 rate limited, 7 permission, 1 other) instead of cobra's usage text and exit `1`. Unknown flags/commands and wrong argument counts are `usage` errors (exit 5); ambiguous names are `ambiguous_name` with the matching ids in `suggestions`.
-- `--quiet` suppresses progress lines, `--no-cache` resolves design/template names through the API, and `--auto-wait` waits out one 429 (`Retry-After`, max 60 s) and retries. Previously these flags were accepted but ignored.
-- Paginated list calls check the HTTP status of every page; an error on page 2+ is reported instead of looking like the end of the list. Job polling and `whoami` (`/users/me`) are status-checked too, so a 401 no longer prints an empty user and a 4xx/5xx while polling no longer waits for the job timeout.
+- `--quiet` suppresses progress lines, `--no-cache` resolves design/template names through the API (including `templates show`), and `--auto-wait` waits out one 429 (`Retry-After`, max 60 s) and retries. Previously these flags were accepted but ignored.
+- Paginated list calls check the HTTP status of every page; an error on page 2+ is reported instead of looking like the end of the list. `list --limit` and `pages --limit` stop fetching once the limit is reached. Job polling and `whoami` (`/users/me`) are status-checked too, so a 401 no longer prints an empty user and a 4xx/5xx while polling no longer waits for the job timeout.
 - A failed token refresh is reported as `auth_revoked` (exit 2), not `network`.
 
 ## [v2.0.0] - 2026-05-07

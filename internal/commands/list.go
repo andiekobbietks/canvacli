@@ -2,6 +2,7 @@ package commands
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"time"
 
@@ -31,7 +32,7 @@ func NewList() *cobra.Command {
 			count := 0
 			err = cl.ListDesigns(ctx, func(d api.Design) error {
 				if flagLimit > 0 && count >= flagLimit {
-					return nil
+					return errStopWalk
 				}
 				raw, _ := json.Marshal(d)
 				thumb := ""
@@ -54,6 +55,9 @@ func NewList() *cobra.Command {
 				count++
 				return output.EmitJSON(os.Stdout, row)
 			})
+			if errors.Is(err, errStopWalk) {
+				return nil
+			}
 			return err
 		},
 	}

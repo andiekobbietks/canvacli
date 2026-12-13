@@ -153,3 +153,48 @@ func TestFlag_AutoWait(t *testing.T) {
 		})
 	}
 }
+
+// TestFlag_NoCacheTemplatesShow: `templates show <name> --no-cache` resolves
+// the name through the API listing instead of the cache.
+func TestFlag_NoCacheTemplatesShow(t *testing.T) {
+	cases := []struct {
+		args   []string
+		wantID string
+	}{
+		{[]string{"templates", "show", "Social"}, "T_CACHED"},
+		{[]string{"templates", "show", "Social", "--no-cache"}, "T_API"},
+	}
+	for _, tc := range cases {
+		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
+			var datasetPaths []string
+			fakeCanva(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch {
+				case r.URL.Path == "/brand-templates":
+					_, _ = w.Write([]byte(`{"items":[{"id":"T_API","title":"Social"}]}`))
+				case strings.HasSuffix(r.URL.Path, "/dataset"):
+					datasetPaths = append(datasetPaths, r.URL.Path)
+					_, _ = w.Write([]byte(`{"dataset":{}}`))
+				default:
+					w.WriteHeader(http.StatusNotFound)
+				}
+			}))
+			ch, err := loadCache()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ch.UpsertTemplate(cache.Template{ID: "T_CACHED", Title: "Social"}); err != nil {
+				t.Fatal(err)
+			}
+			ch.Close()
+
+			_ = captureStdout(t, func() {
+				if stderr, code := runCLI(t, tc.args...); code != 0 {
+					t.Fatalf("exit = %d (stderr %q)", code, stderr)
+				}
+			})
+			if len(datasetPaths) != 1 || datasetPaths[0] != "/brand-templates/"+tc.wantID+"/dataset" {
+				t.Fatalf("dataset requested for %v, want %s", datasetPaths, tc.wantID)
+			}
+		})
+	}
+}
