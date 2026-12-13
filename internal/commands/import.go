@@ -134,7 +134,7 @@ Use --list-formats to print the routing table.`,
 					fmt.Fprintf(os.Stderr, "warn: cache upsert failed: %v\n", err)
 				}
 				// One-line note that imports are for documents (per spec §8 routing copy).
-				fmt.Fprintln(os.Stderr, "note: imports are for documents; uploaded as asset instead.")
+				fmt.Fprintln(progress(cmd), "note: imports are for documents; uploaded as asset instead.")
 				if flagIDOnly {
 					fmt.Println(asset.ID)
 					return nil

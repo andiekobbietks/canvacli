@@ -21,7 +21,6 @@ import (
 	"github.com/catancs/canvacli/internal/api"
 	"github.com/catancs/canvacli/internal/cache"
 	"github.com/catancs/canvacli/internal/output"
-	"github.com/catancs/canvacli/internal/resolver"
 )
 
 const archiveHelp = `Archive comment threads from the local cache.
@@ -82,7 +81,7 @@ endpoint. A typo is permanent.`,
 			}
 			defer ch.Close()
 
-			designID, err := resolver.New(ch, cl).ResolveDesign(designQuery)
+			designID, err := newResolver(ch, cl).ResolveDesign(designQuery)
 			if err != nil {
 				return err
 			}
@@ -167,6 +166,9 @@ without ever creating it via canvacli), pass --design <design-id>.`,
 			defer ch.Close()
 
 			designID := flagDesign
+			if designID == "" && flagNoCache {
+				return validationError("--no-cache: pass --design <design-id>; without it the thread's design is only known from the local cache")
+			}
 			if designID == "" {
 				cached, err := ch.GetCommentThread("", threadID)
 				if err != nil {
@@ -215,7 +217,7 @@ func newCommentsArchive() *cobra.Command {
 
 			var threads []cache.CommentThread
 			if flagDesign != "" {
-				designID, rerr := resolver.New(ch, cl).ResolveDesign(flagDesign)
+				designID, rerr := newResolver(ch, cl).ResolveDesign(flagDesign)
 				if rerr != nil {
 					return rerr
 				}

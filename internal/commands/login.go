@@ -61,7 +61,7 @@ func NewLogin() *cobra.Command {
 			verifier := oauth2.GenerateVerifier()
 			authURL := conf.AuthCodeURL(state, oauth2.S256ChallengeOption(verifier))
 
-			fmt.Fprintln(os.Stderr, "Opening browser to authorize canvacli...")
+			fmt.Fprintln(progress(cmd), "Opening browser to authorize canvacli...")
 			fmt.Fprintln(os.Stderr, "If it doesn't open, visit:", authURL)
 			_ = auth.OpenBrowser(authURL)
 
@@ -83,7 +83,7 @@ func NewLogin() *cobra.Command {
 			if err := auth.SaveToken(path, tok); err != nil {
 				return err
 			}
-			fmt.Fprintln(os.Stderr, "Logged in. Token stored at", path)
+			fmt.Fprintln(progress(cmd), "Logged in. Token stored at", path)
 			return nil
 		},
 	}

@@ -10,33 +10,44 @@ import (
 )
 
 type Resolver struct {
-	cache *cache.Cache
-	api   *api.Client
+	cache   *cache.Cache
+	api     *api.Client
+	noCache bool
 }
 
 func New(c *cache.Cache, a *api.Client) *Resolver {
 	return &Resolver{cache: c, api: a}
 }
 
+// SkipCache makes the resolver ignore cached designs and templates and go
+// straight to the API (the --no-cache flag). It returns r for chaining.
+func (r *Resolver) SkipCache(skip bool) *Resolver {
+	r.noCache = skip
+	return r
+}
+
 // ResolveDesign returns a design ID for `query`. Tries cache by ID, then
-// cache by exact-title (case-insensitive), then API by listing.
+// cache by exact-title (case-insensitive), then API by listing. With
+// SkipCache(true) only the API is consulted.
 func (r *Resolver) ResolveDesign(query string) (string, error) {
-	if d, err := r.cache.FindDesignByID(query); err == nil && d != nil {
-		return d.ID, nil
-	}
-	matches, err := r.cache.FindDesignByName(query)
-	if err == nil && len(matches) == 1 {
-		return matches[0].ID, nil
-	}
-	if len(matches) > 1 {
-		return "", ambiguity("design", matches[0].ID, matches[1].ID)
+	if !r.noCache {
+		if d, err := r.cache.FindDesignByID(query); err == nil && d != nil {
+			return d.ID, nil
+		}
+		matches, err := r.cache.FindDesignByName(query)
+		if err == nil && len(matches) == 1 {
+			return matches[0].ID, nil
+		}
+		if len(matches) > 1 {
+			return "", ambiguity("design", matches[0].ID, matches[1].ID)
+		}
 	}
 	if r.api == nil {
 		return "", &NotFoundError{Resource: "design", Query: query}
 	}
 	var hit *string
 	multi := []string{}
-	err = r.api.ListDesigns(context.Background(), func(d api.Design) error {
+	err := r.api.ListDesigns(context.Background(), func(d api.Design) error {
 		if d.ID == query || strings.EqualFold(d.Title, query) {
 			id := d.ID
 			if hit == nil {
@@ -61,22 +72,24 @@ func (r *Resolver) ResolveDesign(query string) (string, error) {
 
 // ResolveTemplate is the same shape, against templates.
 func (r *Resolver) ResolveTemplate(query string) (string, error) {
-	if t, err := r.cache.FindTemplateByID(query); err == nil && t != nil {
-		return t.ID, nil
-	}
-	matches, err := r.cache.FindTemplateByName(query)
-	if err == nil && len(matches) == 1 {
-		return matches[0].ID, nil
-	}
-	if len(matches) > 1 {
-		return "", ambiguity("template", matches[0].ID, matches[1].ID)
+	if !r.noCache {
+		if t, err := r.cache.FindTemplateByID(query); err == nil && t != nil {
+			return t.ID, nil
+		}
+		matches, err := r.cache.FindTemplateByName(query)
+		if err == nil && len(matches) == 1 {
+			return matches[0].ID, nil
+		}
+		if len(matches) > 1 {
+			return "", ambiguity("template", matches[0].ID, matches[1].ID)
+		}
 	}
 	if r.api == nil {
 		return "", &NotFoundError{Resource: "template", Query: query}
 	}
 	var hit *string
 	multi := []string{}
-	err = r.api.ListTemplates(context.Background(), func(t api.BrandTemplate) error {
+	err := r.api.ListTemplates(context.Background(), func(t api.BrandTemplate) error {
 		if t.ID == query || strings.EqualFold(t.Title, query) {
 			id := t.ID
 			if hit == nil {

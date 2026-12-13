@@ -8,7 +8,6 @@ import (
 	"github.com/catancs/canvacli/internal/api"
 	"github.com/catancs/canvacli/internal/cache"
 	"github.com/catancs/canvacli/internal/output"
-	"github.com/catancs/canvacli/internal/resolver"
 	"github.com/spf13/cobra"
 )
 
@@ -39,7 +38,7 @@ to the local design_pages table.`,
 				return err
 			}
 			defer ch.Close()
-			id, err := resolver.New(ch, cl).ResolveDesign(args[0])
+			id, err := newResolver(ch, cl).ResolveDesign(args[0])
 			if err != nil {
 				return err
 			}

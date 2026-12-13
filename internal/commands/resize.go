@@ -5,7 +5,6 @@ import (
 
 	"github.com/catancs/canvacli/internal/api"
 	"github.com/catancs/canvacli/internal/output"
-	"github.com/catancs/canvacli/internal/resolver"
 	"github.com/spf13/cobra"
 )
 
@@ -45,7 +44,7 @@ trial quota; the response surfaces remaining uses + an upgrade URL.`,
 				return err
 			}
 			defer ch.Close()
-			id, err := resolver.New(ch, cl).ResolveDesign(args[0])
+			id, err := newResolver(ch, cl).ResolveDesign(args[0])
 			if err != nil {
 				return err
 			}

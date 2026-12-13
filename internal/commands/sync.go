@@ -79,7 +79,7 @@ Limitations:
 				}
 				results = append(results, r)
 				if line, mErr := json.Marshal(r); mErr == nil {
-					fmt.Fprintln(os.Stderr, string(line))
+					fmt.Fprintln(progress(cmd), string(line))
 				}
 			}
 

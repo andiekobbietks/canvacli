@@ -5,7 +5,7 @@ import (
 )
 
 var (
-	flagJSON     bool
+	flagJSON     bool // accepted no-op: output is always JSON; see README "Global flags"
 	flagNoCache  bool
 	flagQuiet    bool
 	flagAutoWait bool
@@ -21,10 +21,10 @@ func NewRoot(version, commit, date string) *cobra.Command {
 		Short:   "Agent-first CLI for the Canva Connect API",
 		Version: version + " (commit " + commit + ", built " + date + ")",
 	}
-	root.PersistentFlags().BoolVar(&flagJSON, "json", false, "force JSON output (auto-on when piped)")
-	root.PersistentFlags().BoolVar(&flagNoCache, "no-cache", false, "bypass local cache, force API call")
-	root.PersistentFlags().BoolVar(&flagQuiet, "quiet", false, "suppress progress output")
-	root.PersistentFlags().BoolVar(&flagAutoWait, "auto-wait", false, "auto-retry on 429 once, capped at 60s")
+	root.PersistentFlags().BoolVar(&flagJSON, "json", false, "no-op: output is always JSON/NDJSON (kept as an accepted alias)")
+	root.PersistentFlags().BoolVar(&flagNoCache, "no-cache", false, "resolve names via the API, ignoring cached designs/templates")
+	root.PersistentFlags().BoolVar(&flagQuiet, "quiet", false, "suppress progress/status lines on stderr (errors and warnings still print)")
+	root.PersistentFlags().BoolVar(&flagAutoWait, "auto-wait", false, "on 429, wait Retry-After (capped at 60s) and retry once")
 	root.PersistentFlags().BoolVar(&flagDebug, "debug", false, "log HTTP requests/responses to stderr")
 
 	root.AddCommand(NewLogin())

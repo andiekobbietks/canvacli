@@ -56,7 +56,8 @@ func NewTemplates() *cobra.Command {
 				defer ch.Close()
 			}
 			id := args[0]
-			if ch != nil {
+			// --no-cache: send the argument to the API as a template id.
+			if ch != nil && !flagNoCache {
 				if t, _ := ch.FindTemplateByID(id); t != nil {
 					id = t.ID
 				} else {

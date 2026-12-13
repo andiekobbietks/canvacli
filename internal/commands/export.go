@@ -10,7 +10,6 @@ import (
 
 	"github.com/catancs/canvacli/internal/api"
 	"github.com/catancs/canvacli/internal/output"
-	"github.com/catancs/canvacli/internal/resolver"
 	"github.com/spf13/cobra"
 )
 
@@ -47,7 +46,7 @@ func NewExport() *cobra.Command {
 				return err
 			}
 			defer ch.Close()
-			id, err := resolver.New(ch, cl).ResolveDesign(args[0])
+			id, err := newResolver(ch, cl).ResolveDesign(args[0])
 			if err != nil {
 				return err
 			}

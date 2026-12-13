@@ -10,7 +10,6 @@ import (
 
 	"github.com/catancs/canvacli/internal/api"
 	"github.com/catancs/canvacli/internal/output"
-	"github.com/catancs/canvacli/internal/resolver"
 	"github.com/spf13/cobra"
 )
 
@@ -37,7 +36,7 @@ func NewCreate() *cobra.Command {
 			}
 			defer ch.Close()
 
-			tplID, err := resolver.New(ch, cl).ResolveTemplate(flagTemplate)
+			tplID, err := newResolver(ch, cl).ResolveTemplate(flagTemplate)
 			if err != nil {
 				return err
 			}

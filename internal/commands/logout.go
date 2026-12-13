@@ -27,7 +27,7 @@ func NewLogout() *cobra.Command {
 					return fmt.Errorf("remove %s: %w", p, err)
 				}
 			}
-			fmt.Fprintln(os.Stderr, "Logged out. Local credentials and cache cleared.")
+			fmt.Fprintln(progress(cmd), "Logged out. Local credentials and cache cleared.")
 			return nil
 		},
 	}
