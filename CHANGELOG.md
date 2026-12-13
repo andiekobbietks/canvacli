@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v2.0.1] - 2026-12-13
+
 ### Changed
 - Go module path is `github.com/catancs/canvacli` (was a repository path that no longer exists).
 - README rewritten and `docs/ARCHITECTURE.md` added.
