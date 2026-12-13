@@ -44,10 +44,10 @@ Designs, folders, templates, known comment threads, and known assets are
 pulled from Canva and written to the local SQLite cache. FTS5 indices
 update via triggers, so 'canva search' picks up new content immediately.
 
-Designed to be idempotent and re-runnable. First sync may take ~30-60s
-for typical accounts; subsequent syncs are incremental via cursor.
+Idempotent and re-runnable. Each run re-walks folders, designs and
+templates in full (~30-60s for typical accounts).
 
-Limitations (spec §4.1, §9):
+Limitations:
   - Comments: only threads canvacli has interacted with are re-walked.
     The Canva Connect API has no list-threads endpoint.
   - Assets: only assets in the local cache (uploaded via canvacli) are
