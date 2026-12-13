@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- Go module path is `github.com/catancs/canvacli` (was a repository path that no longer exists).
+- README rewritten and `docs/ARCHITECTURE.md` added. Both now document the actual error behaviour: commands exit `1` with a code-prefixed message, and the JSON error envelope and exit codes 2–7 are not wired up yet.
+- CI checks gofmt and reads the Go version from `go.mod`.
+- Test cassettes sanitised to fictional ids.
+
 ## [v2.0.0] - 2026-05-07
 
 Major release. Adds Pattern A (local mirror + FTS5 search), expanded API surface, and full MCP coverage. The agent-driven Canva surface is now substantially complete.
