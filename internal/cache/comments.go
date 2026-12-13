@@ -6,9 +6,9 @@
 //
 // The local thread cache is the structural workaround for the missing
 // list-threads endpoint (see spec §9). Threads enter the cache via:
-//   1. `canva comments add` succeeds -> upsert the new thread.
-//   2. `canva comments thread <id>` (with --design or cache hit) -> upsert.
-//   3. `canva sync` re-walks already-known thread IDs.
+//  1. `canva comments add` succeeds -> upsert the new thread.
+//  2. `canva comments thread <id>` (with --design or cache hit) -> upsert.
+//  3. `canva sync` re-walks already-known thread IDs.
 package cache
 
 import (

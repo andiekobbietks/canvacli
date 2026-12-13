@@ -19,4 +19,3 @@ func newV2Stub(use, short string) *cobra.Command {
 		},
 	}
 }
-

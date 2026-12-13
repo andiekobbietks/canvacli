@@ -7,10 +7,11 @@
 // endpoint, so callers source thread IDs out-of-band (local cache, webhooks).
 //
 // Rate caps from the spec's x-rate-limit-per-client-user (per user, per min):
-//   POST   /designs/{d}/comments                     100/min
-//   POST   /designs/{d}/comments/{t}/replies          20/min   (bottleneck)
-//   GET    /designs/{d}/comments/{t}                 100/min
-//   GET    /designs/{d}/comments/{t}/replies         100/min
+//
+//	POST   /designs/{d}/comments                     100/min
+//	POST   /designs/{d}/comments/{t}/replies          20/min   (bottleneck)
+//	GET    /designs/{d}/comments/{t}                 100/min
+//	GET    /designs/{d}/comments/{t}/replies         100/min
 //
 // All endpoints are synchronous — no job/poll envelope.
 package api

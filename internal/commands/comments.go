@@ -1,8 +1,8 @@
 // Comments cobra command tree.
 //
-//   canva comments add <design> "<text>" [--reply-to <thread-id>]
-//   canva comments thread <thread-id> [--design <design-id>]
-//   canva comments archive [--design <design-id>]
+//	canva comments add <design> "<text>" [--reply-to <thread-id>]
+//	canva comments thread <thread-id> [--design <design-id>]
+//	canva comments archive [--design <design-id>]
 //
 // The local thread cache is the workaround for the missing list-threads
 // endpoint (spec §9). Threads enter the cache only when canvacli has
@@ -247,9 +247,9 @@ func newCommentsArchive() *cobra.Command {
 				})
 			}
 			return output.EmitJSON(os.Stdout, map[string]any{
-				"design_id":     flagDesign,
-				"thread_count":  len(records),
-				"threads":       records,
+				"design_id":    flagDesign,
+				"thread_count": len(records),
+				"threads":      records,
 			})
 		},
 	}

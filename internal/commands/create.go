@@ -18,7 +18,7 @@ import (
 func NewCreate() *cobra.Command {
 	var (
 		flagTemplate, flagAutofill, flagFolder, flagTitle, flagIdempotency string
-		flagDryRun                                                          bool
+		flagDryRun                                                         bool
 	)
 	cmd := &cobra.Command{
 		Use:   "create",

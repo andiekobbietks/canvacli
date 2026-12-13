@@ -3,11 +3,11 @@
 // `Search` runs a UNION ALL across the 5 FTS5 virtual tables created in
 // db.go's foundation schema:
 //
-//   designs_fts.title          (designs.title)
-//   templates_fts.title        (templates.title)
-//   comment_threads_fts.root_text (comment_threads.root_text)
-//   comment_replies_fts.text   (comment_replies.text)
-//   assets_fts.name            (assets.name)
+//	designs_fts.title          (designs.title)
+//	templates_fts.title        (templates.title)
+//	comment_threads_fts.root_text (comment_threads.root_text)
+//	comment_replies_fts.text   (comment_replies.text)
+//	assets_fts.name            (assets.name)
 //
 // External-content tables: each FTS row's `rowid` matches the base table's
 // `rowid`, so we join back to fetch the id+title/text for the result.

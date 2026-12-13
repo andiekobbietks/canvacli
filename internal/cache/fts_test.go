@@ -23,14 +23,14 @@ func seedSearchData(t *testing.T, c *Cache) {
 	}
 	if err := c.UpsertCommentThread(CommentThread{
 		ID: "CMt1", DesignID: "DAFdesign1",
-		RootText: "looks great, ship banner now",
+		RootText:  "looks great, ship banner now",
 		CreatedAt: 1, FetchedAt: 1, RawJSON: "{}",
 	}); err != nil {
 		t.Fatalf("UpsertCommentThread: %v", err)
 	}
 	if err := c.UpsertCommentReply(CommentReply{
 		ID: "CMr1", ThreadID: "CMt1",
-		Text: "approved by marketing on the banner copy",
+		Text:      "approved by marketing on the banner copy",
 		CreatedAt: 2, FetchedAt: 2, RawJSON: "{}",
 	}); err != nil {
 		t.Fatalf("UpsertCommentReply: %v", err)

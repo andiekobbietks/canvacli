@@ -15,12 +15,12 @@ import (
 // page_count > 1 (research v2-assets-imports-api.md §"Multi-page handling"),
 // but always iterate defensively — Canva may split very large imports.
 type ImportedDesign struct {
-	ID        string `json:"id"`
-	Title     string `json:"title,omitempty"`
-	URL       string `json:"url,omitempty"`
-	PageCount int    `json:"page_count,omitempty"`
-	UpdatedAt int64  `json:"updated_at,omitempty"`
-	CreatedAt int64  `json:"created_at,omitempty"`
+	ID        string           `json:"id"`
+	Title     string           `json:"title,omitempty"`
+	URL       string           `json:"url,omitempty"`
+	PageCount int              `json:"page_count,omitempty"`
+	UpdatedAt int64            `json:"updated_at,omitempty"`
+	CreatedAt int64            `json:"created_at,omitempty"`
 	Thumbnail *DesignThumbnail `json:"thumbnail,omitempty"`
 	URLs      *struct {
 		EditURL string `json:"edit_url,omitempty"`

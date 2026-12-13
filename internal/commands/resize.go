@@ -59,11 +59,11 @@ trial quota; the response surfaces remaining uses + an upgrade URL.`,
 				return err
 			}
 			out := map[string]any{
-				"id":             res.Design.ID,
-				"title":          res.Design.Title,
-				"url":            res.Design.URL,
-				"source_id":      id,
-				"preset":         flagTo,
+				"id":        res.Design.ID,
+				"title":     res.Design.Title,
+				"url":       res.Design.URL,
+				"source_id": id,
+				"preset":    flagTo,
 			}
 			if res.TrialInformation != nil {
 				out["trial"] = map[string]any{
