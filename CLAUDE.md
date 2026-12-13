@@ -1,63 +1,39 @@
 # canvacli for Claude Code
 
-An agent-first CLI for the Canva Connect API. Local SQLite cache, stable JSON output, structured errors with `fix` actions.
+`canva` is an agent-first CLI for the Canva Connect API (unofficial, not affiliated with Canva). Copy this file into your project's `CLAUDE.md` so an agent knows how to drive it.
+
+## Rules of thumb
+
+- stdout is always JSON: single results are one object, lists / `search` / `sql` are NDJSON. Progress goes to stderr.
+- Run `canva schema --compact` once to learn the commands, args and required flags.
+- Prefer the local mirror: `canva sync`, then `canva search` / `canva sql` (no API calls, no rate limits).
+- `<design>` / `<template>` arguments accept an id or an exact title (case-insensitive).
+- Errors: non-zero exit (currently always 1) and a message on stderr that starts with a stable code, e.g. `auth_required:`, `auth_revoked:`, `permission_denied:`, `not_found:`, `rate_limited:`, `validation:`, `cache_empty:`. Branch on the prefix.
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `canva login` | OAuth 2.0 PKCE browser flow |
-| `canva logout` | Clear stored credentials and cache |
-| `canva whoami` | Print authenticated user as JSON |
-| `canva templates` | List brand templates (Enterprise only) |
-| `canva templates show <name\|id>` | Show autofill fields for a template |
-| `canva create --template <t> --autofill data.json [--title T] [--folder F] [--idempotency-key K] [--dry-run]` | Generate a design from a template (Enterprise only) |
-| `canva list [--limit 20] [--fields id,title,...]` | NDJSON listing of your designs |
-| `canva export <name\|id> --format pdf [--output ./out.pdf] [--url-only]` | Export a design (eager download) |
-| `canva folders` | NDJSON listing of folders |
-| `canva schema [--compact\|--full]` | Print the CLI schema as JSON |
-| `canva sql "SELECT ..."` | Read-only SQL against local cache |
-| `canva mcp serve` | Run an MCP server over stdio (Claude Desktop / Cursor / agents) |
-
-## MCP server
-
-Instead of shelling out to `canva`, MCP-capable clients can call canvacli's tools natively. Add `{"mcpServers":{"canva":{"command":"canva","args":["mcp","serve"]}}}` to your Claude Desktop or Cursor config and the agent gets `canva_whoami`, `canva_list`, `canva_folders`, `canva_export`, `canva_sql`, and `canva_schema` as first-class tools. The server reads the same token store as the CLI — run `canva login` from the terminal once before starting the agent.
-
-## Global flags
-
-- `--json` — force JSON output (auto-on when stdout is piped)
-- `--no-cache` — bypass local cache, force API call
-- `--quiet` — suppress progress
-- `--auto-wait` — auto-retry once on 429 (capped at 60s)
-
-## Output convention
-
-When stdout is **piped or redirected**, output is JSON or NDJSON. When stdout is a **TTY**, output is human-readable. Errors are always structured JSON to stderr:
-
-```json
-{"error":"design_not_found","message":"...","fix":"canva list --json | grep -i banner","exit_code":3}
-```
-
-The `fix` field contains a literal command you can execute to recover.
-
-## Exit codes
-
-| Code | Meaning |
-|---|---|
-| 0 | Success |
-| 2 | Auth required or revoked — run `canva login` |
-| 3 | Not found |
-| 4 | Network |
-| 5 | Validation |
-| 6 | Rate limited (see `wait_seconds`) |
-| 7 | Permission denied |
+| `canva login` / `logout` / `whoami` | OAuth 2.0 PKCE browser login; logout clears token and cache |
+| `canva list [--limit 20] [--fields id,title,updated_at\|all]` | Designs (NDJSON) |
+| `canva folders` | Folders (NDJSON) |
+| `canva pages <design>` | Pages with dimensions/thumbnails (NDJSON) |
+| `canva export <design> --format pdf\|png\|jpg\|mp4\|gif [--pages 1,3] [--output f] [--url-only]` | Export; downloads by default |
+| `canva templates` / `templates show <template>` | Brand templates / autofill fields (Enterprise only) |
+| `canva create --template T --autofill data.json\|- [--title] [--idempotency-key K] [--dry-run]` | Design from brand template (Enterprise only) |
+| `canva resize <design> --to doc\|email\|presentation\|whiteboard` | Resized copy (new design) |
+| `canva import <file>` | Import a document as a design; images/videos go to asset upload |
+| `canva assets upload <file>` | Upload to the asset library |
+| `canva comments add <design> "text" [--reply-to <thread>]` / `thread <id>` / `archive` | Comment threads |
+| `canva sync` | Mirror account into local SQLite |
+| `canva search "<fts5 query>" [--type design\|template\|comment_thread\|comment_reply\|asset]` | Full-text search over the mirror |
+| `canva sql "SELECT ..."` / `sql --schema` | Read-only SQL over the mirror |
+| `canva schema [--compact\|--full]` | CLI surface as JSON |
+| `canva mcp serve` | MCP server over stdio (19 tools: `canva_list`, `canva_export`, `canva_search`, `canva_sql`, ...) |
 
 ## Common patterns
 
-- "I don't know the design ID" → `canva list --json | jq` to find it.
-- "I need a field the CLI doesn't expose" → `canva sql "SELECT raw_json FROM designs WHERE id = '...'"`
-- "Auth feels broken" → `canva whoami`, then `canva login` if it fails.
-
-## Enterprise gating
-
-`canva create` and `canva templates` require Canva Enterprise. The other commands work on any Canva account.
+- Don't know the design id: `canva search "q3 banner" --type design` (after `canva sync`) or `canva list --limit 100`.
+- Need a field the CLI doesn't print: `canva sql "SELECT raw_json FROM designs WHERE id = '...'"`.
+- Retrying a create: always pass `--idempotency-key`.
+- Auth errors: `canva whoami`; if it fails, a human must run `canva login` (opens a browser).

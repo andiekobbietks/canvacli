@@ -23,10 +23,12 @@ For local OAuth testing you need to register your own Canva developer app and ex
 
 ## Testing
 
-Run unit tests:
+Run the same checks as CI:
 
 ```bash
-go test ./...
+gofmt -l .        # must print nothing
+go vet ./...
+go test -race ./...
 ```
 
 This includes the cassette-based integration tests in `internal/api/cassette_test.go`, which replay recorded Canva API responses from `internal/api/testdata/cassettes/*.yaml`. CI runs them fully offline.
@@ -42,15 +44,12 @@ For commands that lack cassette coverage, manually exercise any non-trivial chan
    ```bash
    CANVACLI_RECORD=1 go test ./internal/api/ -run TestVCR_Me -v
    ```
-3. Inspect the resulting cassette at `internal/api/testdata/cassettes/<name>.yaml` — verify `Authorization: Bearer REDACTED` and no real tokens leaked into bodies.
+3. Inspect the resulting cassette at `internal/api/testdata/cassettes/<name>.yaml`. The recorder hook redacts the `Authorization` header and JWT-shaped strings only, so before committing, replace by hand anything else that identifies your account: design, user, team and asset ids, design titles, and signed `export-download` / `document-export` / `media.canva.com` URLs.
 4. Commit the updated cassette files.
 
 ## Architecture overview
 
-Two documents are required reading before structural changes:
-
-- `docs/superpowers/specs/2026-05-07-canvacli-design.md` — design spec covering the agent-first contract, error envelope, output mode rules, and SQL surface.
-- `docs/research/` — Canva Connect API notes, OAuth PKCE patterns, release pipeline.
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before structural changes. It covers the package layout, the command → API client flow, the OAuth PKCE sequence, token storage, async jobs, and the output contract agents rely on.
 
 ## Adding a new command
 
@@ -61,9 +60,9 @@ Two documents are required reading before structural changes:
 
 ## Adding a new MCP tool
 
-1. Register the tool in `internal/mcp/server.go` alongside the existing six.
+1. Register the tool in `internal/mcp/server.go` alongside the existing tools (v2 tools register in `registerV2Stubs`, which despite its name holds the real handlers).
 2. Update `schemaFull` in `internal/mcp/schemas.go` so MCP clients see correct input/output types.
-3. Add a row to the MCP tool table in `README.md`.
+3. Add the tool name to the MCP tool list in `README.md`.
 
 MCP tools should map cleanly to existing CLI commands where possible — they share the same auth and cache layers.
 
