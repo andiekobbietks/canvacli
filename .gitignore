@@ -12,3 +12,4 @@ coverage.out
 .env.*
 !.env.example
 docs/private/
+docs/media/demo.gif
