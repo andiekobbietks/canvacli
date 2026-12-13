@@ -9,3 +9,6 @@ dist/
 *.test
 *.out
 coverage.out
+.env.*
+!.env.example
+docs/private/
