@@ -13,10 +13,7 @@ import (
 	"golang.org/x/oauth2"
 )
 
-const (
-	canvaAuthURL  = "https://www.canva.com/api/oauth/authorize"
-	canvaTokenURL = "https://api.canva.com/rest/v1/oauth/token"
-)
+const canvaAuthURL = "https://www.canva.com/api/oauth/authorize"
 
 var canvaScopes = []string{
 	"design:meta:read",

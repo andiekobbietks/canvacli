@@ -2,13 +2,13 @@ package commands
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"time"
 
 	"github.com/catancs/canvacli/internal/api"
 	"github.com/catancs/canvacli/internal/cache"
 	"github.com/catancs/canvacli/internal/output"
+	"github.com/catancs/canvacli/internal/resolver"
 	"github.com/spf13/cobra"
 )
 
@@ -63,7 +63,11 @@ func NewTemplates() *cobra.Command {
 					if matches, _ := ch.FindTemplateByName(id); len(matches) == 1 {
 						id = matches[0].ID
 					} else if len(matches) > 1 {
-						return fmt.Errorf("multiple templates named %q", id)
+						ids := make([]string, 0, len(matches))
+						for _, m := range matches {
+							ids = append(ids, m.ID)
+						}
+						return &resolver.AmbiguityError{Resource: "template", Suggestions: ids}
 					}
 				}
 			}

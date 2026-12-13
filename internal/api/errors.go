@@ -1,5 +1,7 @@
 package api
 
+import "github.com/catancs/canvacli/internal/output"
+
 type APIError struct {
 	Code        string `json:"error"`
 	Message     string `json:"message"`
@@ -9,24 +11,9 @@ type APIError struct {
 
 func (e *APIError) Error() string { return e.Code + ": " + e.Message }
 
-func (e *APIError) ExitCode() int {
-	switch e.Code {
-	case "auth_revoked", "auth_required":
-		return 2
-	case "not_found", "design_not_found", "template_not_found":
-		return 3
-	case "network", "api_unavailable":
-		return 4
-	case "validation", "bad_request":
-		return 5
-	case "rate_limited":
-		return 6
-	case "permission_denied", "scope_insufficient":
-		return 7
-	default:
-		return 1
-	}
-}
+// ExitCode returns the process exit code for this error's code. The table
+// lives in output.ExitCodeFor so the CLI and the API layer cannot drift.
+func (e *APIError) ExitCode() int { return output.ExitCodeFor(e.Code) }
 
 func (e *APIError) Is(target error) bool {
 	t, ok := target.(*APIError)

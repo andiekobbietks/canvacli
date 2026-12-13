@@ -13,6 +13,13 @@ import (
 	"golang.org/x/oauth2"
 )
 
+// canvaTokenURL and apiBaseURL are variables only so tests can point the
+// CLI at an httptest server.
+var (
+	canvaTokenURL = "https://api.canva.com/rest/v1/oauth/token"
+	apiBaseURL    = api.DefaultBaseURL
+)
+
 func loadClient(ctx context.Context) (*api.Client, error) {
 	tokPath, err := config.TokenPath()
 	if err != nil {
@@ -44,7 +51,7 @@ func loadClient(ctx context.Context) (*api.Client, error) {
 		},
 	}
 
-	return api.NewClient(tok.AccessToken, api.WithHTTPClient(httpClient)), nil
+	return api.NewClient(tok.AccessToken, api.WithHTTPClient(httpClient), api.WithBaseURL(apiBaseURL)), nil
 }
 
 func loadCache() (*cache.Cache, error) {

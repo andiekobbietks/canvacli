@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -25,7 +24,7 @@ func NewCreate() *cobra.Command {
 		Short: "Create a design from a brand template + autofill data",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if flagTemplate == "" || flagAutofill == "" {
-				return errors.New("--template and --autofill are required")
+				return validationError("--template and --autofill are required")
 			}
 			ctx := cmd.Context()
 			cl, err := loadClient(ctx)

@@ -1,7 +1,6 @@
 package commands
 
 import (
-	"errors"
 	"os"
 
 	"github.com/catancs/canvacli/internal/output"
@@ -32,7 +31,7 @@ func NewSQL() *cobra.Command {
 				})
 			}
 			if len(args) == 0 {
-				return errors.New("provide a SQL query or --schema")
+				return validationError("provide a SQL query or --schema")
 			}
 			rows, err := ch.ExecReadOnly(args[0], flagLimit)
 			if err != nil {

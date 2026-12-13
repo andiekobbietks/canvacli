@@ -48,5 +48,6 @@ func NewRoot(version, commit, date string) *cobra.Command {
 	root.AddCommand(NewAssets())
 	root.AddCommand(NewComments())
 
+	installErrorHandling(root)
 	return root
 }

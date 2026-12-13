@@ -23,7 +23,7 @@ func NewExport() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if flagFormat == "" {
-				return errors.New("--format is required")
+				return validationError("--format is required")
 			}
 			pages, err := parsePagesFlag(flagPages)
 			if err != nil {
@@ -34,7 +34,7 @@ func NewExport() *cobra.Command {
 				case "png", "jpg", "pdf", "gif":
 					// supported
 				default:
-					return fmt.Errorf("--pages is only supported for png, jpg, pdf, gif (got %q)", flagFormat)
+					return validationError("--pages is only supported for png, jpg, pdf, gif (got %q)", flagFormat)
 				}
 			}
 			ctx := cmd.Context()
@@ -113,15 +113,15 @@ func parsePagesFlag(s string) ([]int, error) {
 		}
 		n, err := strconv.Atoi(p)
 		if err != nil {
-			return nil, fmt.Errorf("--pages: %q is not a number", p)
+			return nil, validationError("--pages: %q is not a number", p)
 		}
 		if n < 1 {
-			return nil, fmt.Errorf("--pages: page indices must be 1-based positive integers (got %d)", n)
+			return nil, validationError("--pages: page indices must be 1-based positive integers (got %d)", n)
 		}
 		out = append(out, n)
 	}
 	if len(out) == 0 {
-		return nil, errors.New("--pages: no page indices found")
+		return nil, validationError("--pages: no page indices found")
 	}
 	return out, nil
 }

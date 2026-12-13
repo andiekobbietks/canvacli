@@ -1,8 +1,6 @@
 package commands
 
 import (
-	"errors"
-	"fmt"
 	"os"
 
 	"github.com/catancs/canvacli/internal/api"
@@ -32,10 +30,10 @@ trial quota; the response surfaces remaining uses + an upgrade URL.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if flagTo == "" {
-				return errors.New("--to is required (one of: doc, email, presentation, whiteboard)")
+				return validationError("--to is required (one of: doc, email, presentation, whiteboard)")
 			}
 			if !api.IsValidResizePreset(flagTo) {
-				return fmt.Errorf("invalid --to %q (allowed: doc, email, presentation, whiteboard)", flagTo)
+				return validationError("invalid --to %q (allowed: doc, email, presentation, whiteboard)", flagTo)
 			}
 			ctx := cmd.Context()
 			cl, err := loadClient(ctx)

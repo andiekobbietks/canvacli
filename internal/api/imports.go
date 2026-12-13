@@ -72,7 +72,7 @@ func (c *Client) ImportFile(ctx context.Context, name, mimeType string, data io.
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return nil, &APIError{Code: "network", Message: err.Error()}
+		return nil, transportError(err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {

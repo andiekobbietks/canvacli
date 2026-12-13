@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -74,7 +75,7 @@ func decodeJSON(resp *http.Response, v any) error {
 func (c *Client) doJSON(ctx context.Context, method, path string, body, out any) error {
 	resp, err := c.doCtx(ctx, method, path, body)
 	if err != nil {
-		return &APIError{Code: "network", Message: err.Error()}
+		return transportError(err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
@@ -144,4 +145,15 @@ func mapHTTPError(resp *http.Response) *APIError {
 		apiErr.Code = canvaErr.Code
 	}
 	return apiErr
+}
+
+// transportError maps an error from http.Client.Do. Token refresh happens
+// inside the transport (oauth2.Transport, auth.RefreshOn401Transport), so a
+// failed or impossible refresh surfaces here as an "oauth2: ..." error; that
+// is an auth failure, not a network one.
+func transportError(err error) *APIError {
+	if strings.Contains(err.Error(), "oauth2: ") {
+		return &APIError{Code: "auth_revoked", Message: "token refresh failed: " + err.Error()}
+	}
+	return &APIError{Code: "network", Message: err.Error()}
 }

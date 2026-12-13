@@ -41,7 +41,7 @@ func PollJob[T any](ctx context.Context, c *Client, path string, opts PollOption
 		}
 		resp, err := c.doCtx(ctx, http.MethodGet, path, nil)
 		if err != nil {
-			return zero, &APIError{Code: "network", Message: err.Error()}
+			return zero, transportError(err)
 		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			apiErr := mapHTTPError(resp)

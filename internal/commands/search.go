@@ -2,7 +2,6 @@ package commands
 
 import (
 	"errors"
-	"fmt"
 	"os"
 
 	"github.com/catancs/canvacli/internal/cache"
@@ -50,7 +49,7 @@ Run 'canva sync' first to populate the local cache.`,
 			defer ch.Close()
 
 			if flagType != "" && !cache.IsValidSearchType(flagType) {
-				return fmt.Errorf("invalid --type %q: must be one of design, template, comment_thread, comment_reply, asset", flagType)
+				return validationError("invalid --type %q: must be one of design, template, comment_thread, comment_reply, asset", flagType)
 			}
 
 			// Spec §7.4: empty cache returns cache_empty before running

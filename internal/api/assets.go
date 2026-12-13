@@ -69,7 +69,7 @@ func (c *Client) UploadAsset(ctx context.Context, name string, data io.Reader) (
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return nil, &APIError{Code: "network", Message: err.Error()}
+		return nil, transportError(err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {

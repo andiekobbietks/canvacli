@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/catancs/canvacli/internal/commands"
@@ -21,8 +20,7 @@ func main() {
 	commands.CanvaClientID = canvaClientID
 	commands.CanvaClientSecret = canvaClientSecret
 
-	if err := commands.NewRoot(version, commit, date).Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
+	// Failures print the JSON error envelope to stderr and exit with the
+	// mapped code (see output.ExitCodeFor).
+	os.Exit(commands.Execute(commands.NewRoot(version, commit, date), os.Stderr))
 }
