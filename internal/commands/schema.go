@@ -33,7 +33,8 @@ const schemaCompactJSON = `{
     {"name": "comments archive"},
     {"name": "mcp serve", "args": []}
   ],
-  "exit_codes": {"0":"success","2":"auth","3":"not_found","4":"network","5":"validation","6":"rate_limited","7":"permission_denied"}
+  "exit_codes": {"0":"success","1":"other","2":"auth","3":"not_found","4":"network","5":"validation/usage","6":"rate_limited","7":"permission_denied"},
+  "errors": "one JSON line on stderr: {error,message,suggestions,fix,wait_seconds,exit_code}"
 }`
 
 const schemaFullJSON = `{
@@ -61,9 +62,9 @@ const schemaFullJSON = `{
     {"name":"comments archive","summary":"Archive locally cached comment threads","flags":["design"],"examples":["canva comments archive"]},
     {"name":"mcp serve","summary":"Run an MCP server over stdio for Claude Desktop / Cursor / agents","examples":["canva mcp serve"]}
   ],
-  "global_flags": ["json","no-cache","quiet","auto-wait"],
-  "exit_codes": {"0":"success","2":"auth_required/auth_revoked","3":"not_found","4":"network","5":"validation","6":"rate_limited","7":"permission_denied"},
-  "error_envelope": {"error":"<stable code>","message":"<human>","fix":"<literal command to retry>","exit_code":1}
+  "global_flags": {"json":"no-op, output is always JSON/NDJSON","no-cache":"resolve names via the API, ignoring cached designs/templates","quiet":"suppress progress lines on stderr","auto-wait":"on 429 wait Retry-After (max 60s) and retry once","debug":"log HTTP method/URL/status/duration to stderr"},
+  "exit_codes": {"0":"success","1":"other","2":"auth_required/auth_revoked","3":"not_found/design_not_found/template_not_found/cache_empty/comment_thread_not_in_cache","4":"network/api_unavailable","5":"validation/bad_request/usage/ambiguous_name/import_unsupported_format","6":"rate_limited","7":"permission_denied/scope_insufficient"},
+  "error_envelope": {"stream":"stderr","shape":{"error":"<stable code>","message":"<human>","suggestions":["<candidate ids>"],"fix":"<literal command to retry>","wait_seconds":0,"exit_code":2}}
 }`
 
 func NewSchema() *cobra.Command {

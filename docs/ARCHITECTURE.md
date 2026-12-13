@@ -42,11 +42,11 @@ flowchart LR
 Every API-backed command follows the same path:
 
 1. `loadClient` reads `token.json`. If it's missing, the command fails with `auth_required: run canva login first`.
-2. It builds an `oauth2.Config` with the client credentials and Canva's token URL, wraps `ReuseTokenSource` in `auth.PersistingSource`, and stacks the transports: `RefreshOn401Transport` → `oauth2.Transport` → (`DebugTransport` when `--debug` is set) → `http.DefaultTransport`.
+2. It builds an `oauth2.Config` with the client credentials and Canva's token URL, wraps `ReuseTokenSource` in `auth.PersistingSource`, and stacks the transports: `RefreshOn401Transport` → `oauth2.Transport` → (`AutoWaitTransport` when `--auto-wait` is set) → (`DebugTransport` when `--debug` is set) → `http.DefaultTransport`.
 3. `loadCache` opens `cache.db`. Opening runs the idempotent `CREATE … IF NOT EXISTS` schema, so v1 caches upgrade in place.
-4. If the command takes a `<design>` or `<template>`, the resolver turns it into an id.
+4. If the command takes a `<design>` or `<template>`, the resolver turns it into an id (cache first, then the API; API only with `--no-cache`).
 5. The `api.Client` method sends the request. JSON endpoints go through `doJSON`; non-2xx responses become an `*api.APIError` with a stable `Code`.
-6. Results are written to the cache where relevant (`list`, `folders`, `templates`, `sync`, `pages`, comments, assets) and printed with `output.EmitJSON` or `EmitNDJSON`.
+6. Results are written to the cache where relevant (`list`, `folders`, `templates`, `sync`, `pages`, comments, assets) and printed with `output.EmitJSON` or `EmitNDJSON`. Any returned error becomes the JSON error envelope on stderr and a mapped exit code (see [Output contract](#output-contract-for-agents)).
 
 The MCP server runs steps 1–5 once at start-up, so it won't start without a token, and each tool handler then reuses that client and cache.
 
@@ -104,7 +104,9 @@ Details that matter:
 | 5xx | `api_unavailable` |
 | transport failure | `network` |
 
-The client does **no** automatic retry or backoff on 429 or 5xx: the 401 replay is the only retry. The `--auto-wait` flag exists, but nothing reads it yet. `Paginate[T]` does not check the HTTP status of later pages, so an error response there just looks like an empty last page.
+Every response is status-checked through `doJSON`/`mapHTTPError`, including each page of `Paginate[T]` and each `PollJob[T]` poll, so an error on page 2 or mid-job surfaces as that error rather than as an empty page or a job timeout. A token refresh that fails inside the transport (an `oauth2:` error) maps to `auth_revoked`, not `network`.
+
+The only automatic retries are the 401 refresh-and-replay and, with `--auto-wait`, `api.AutoWaitTransport`: on a 429 it waits `Retry-After` (1 s if absent, capped at 60 s) and retries once. There is no backoff on 5xx.
 
 ### Async jobs
 
@@ -154,8 +156,8 @@ sequenceDiagram
 - **stdout:** always JSON. Single results are one compact object; streams (`list`, `folders`, `templates`, `pages`, `search`, `sql`) are NDJSON. HTML escaping is off, so URLs stay readable. `list --fields` projects keys, and `all` merges the whole API object.
 - **stderr:** progress, warnings and errors.
 - **Schema:** `canva schema --compact` (small enough for an agent's context; the release workflow checks it stays under 4 KB) and `--full` are hand-written JSON in `internal/commands/schema.go`, with a copy in `internal/mcp/schemas.go`. Change them together with the commands.
-- **Errors, today:** commands return Go errors whose text starts with a stable code (`auth_required:`, `rate_limited: …`, `cache_empty: …`). cobra prints `Error: <text>` and the command's usage, `main` prints the text again, and the process exits `1`.
-- **Errors, as designed but not wired:** `output.EmitError` builds `{"error","message","suggestions","fix","wait_seconds","exit_code"}` with a static code-to-fix map (fixes never come from upstream data, which guards against prompt injection) and exit codes 2 (auth), 3 (not found), 4 (network), 5 (validation), 6 (rate limited) and 7 (permission). `canva schema` advertises these exit codes, but no command calls `EmitError` yet. Hooking it into `main` with `errors.As` on `*api.APIError`, `*resolver.NotFoundError` and `*resolver.AmbiguityError`, and silencing cobra's usage output, would make the contract real.
+- **Errors:** the root command sets `SilenceErrors`/`SilenceUsage`, and `main` exits through `commands.Execute`, which classifies the returned error and writes one `output.ErrorEnvelope` line, `{"error","message","suggestions","fix","wait_seconds","exit_code"}`, to stderr. Classification, in order: `usageError` (cobra flag and argument errors, code `usage`), `*resolver.NotFoundError` (`design_not_found`/`template_not_found`), `*resolver.AmbiguityError` (`ambiguous_name`, ids in `suggestions`), `*api.APIError` (its code and `wait_seconds`), then a `code: message` prefix on plain errors (`auth_required`, `cache_empty`, …), else `error`. `output.ExitCodeFor` is the single exit-code table (`APIError.ExitCode` delegates to it): 2 auth, 3 not found, 4 network/5xx, 5 validation/usage, 6 rate limited, 7 permission, 1 other. `fix` comes from a static code-to-command map (never from upstream data, which guards against prompt injection); usage errors point at `<command> --help`.
+- **Global flags:** `--quiet` routes progress lines through `progress(cmd)`, which discards them; `--no-cache` makes `resolver.SkipCache` go straight to the API; `--auto-wait` installs `AutoWaitTransport` under the OAuth transport; `--json` is an accepted no-op because there is no non-JSON format.
 - **MCP:** tool results are JSON text. Read-only tools set `readOnlyHint: true`, and only `canva_create` sets `destructiveHint: true`.
 
 ## Repository map

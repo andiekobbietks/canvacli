@@ -8,7 +8,8 @@
 - Run `canva schema --compact` once to learn the commands, args and required flags.
 - Prefer the local mirror: `canva sync`, then `canva search` / `canva sql` (no API calls, no rate limits).
 - `<design>` / `<template>` arguments accept an id or an exact title (case-insensitive).
-- Errors: non-zero exit (currently always 1) and a message on stderr that starts with a stable code, e.g. `auth_required:`, `auth_revoked:`, `permission_denied:`, `not_found:`, `rate_limited:`, `validation:`, `cache_empty:`. Branch on the prefix.
+- Errors: one JSON line on stderr, `{"error","message","fix","exit_code"}` (plus `suggestions` for ambiguous names and `wait_seconds` for rate limits). Branch on `error` or the exit code: 2 auth (`canva login`), 3 not found / `cache_empty`, 4 network or Canva 5xx, 5 validation or usage, 6 `rate_limited`, 7 `permission_denied`, 1 anything else. Run the `fix` command when there is one.
+- `--auto-wait` waits out one 429 (Retry-After, max 60s) and retries; `--quiet` drops progress lines; `--no-cache` resolves names through the API instead of the cache.
 
 ## Commands
 

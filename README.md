@@ -103,10 +103,24 @@ export CANVA_CLIENT_SECRET=...
 - **Discover the surface once.** `canva schema --compact` is a small JSON document listing commands, arguments, required flags and exit codes; `--full` adds flags, types and examples.
 - **Search before you hit the API.** After a `canva sync`, `search` and `sql` answer locally, and the `designs.raw_json` column keeps the full API object for fields the CLI doesn't print.
 - **Retries are safe for `create`.** Pass `--idempotency-key`; a repeated call with the same key and arguments returns the cached result instead of creating a second design.
-- **Errors.** Failures go to stderr as text that starts with a stable code, for example `auth_required: run \`canva login\` first`, `cache_empty: …`, or the API error codes `auth_revoked`, `permission_denied`, `not_found`, `rate_limited` (with the `Retry-After` value parsed), `validation` and `api_unavailable`. The process exits non-zero (currently always `1`).
+- **Errors are JSON too.** A failure prints one JSON line on stderr and nothing else (no usage dump), and the exit code tells you the class:
 
-> [!IMPORTANT]
-> `canva schema` and `internal/output` describe a JSON error envelope (`{"error","message","fix","exit_code"}`) and per-class exit codes 2–7. That envelope isn't wired into the command runner yet: today every failure exits `1` and prints cobra's usage text along with the message. Branch on the error-code prefix, not on the exit code.
+  ```json
+  {"error":"auth_required","message":"run `canva login` first","fix":"canva login","exit_code":2}
+  ```
+
+  | Exit | Class | Codes |
+  |---|---|---|
+  | 0 | success | |
+  | 1 | other | anything not listed below |
+  | 2 | auth | `auth_required`, `auth_revoked` (also a failed token refresh) |
+  | 3 | not found | `not_found`, `design_not_found`, `template_not_found`, `cache_empty`, `comment_thread_not_in_cache` |
+  | 4 | network | `network`, `api_unavailable` (Canva 5xx) |
+  | 5 | validation | `validation`, `bad_request`, `usage` (unknown flag/command, wrong arg count), `ambiguous_name`, `import_unsupported_format` |
+  | 6 | rate limited | `rate_limited`, with `wait_seconds` from `Retry-After` |
+  | 7 | permission | `permission_denied`, `scope_insufficient` |
+
+  `fix`, when present, is a literal command from a fixed table (never text from the API). `ambiguous_name` lists the matching ids in `suggestions`. A code Canva returns in its error body takes precedence over the HTTP-status code.
 
 ```bash
 canva search "launch*" --type design | jq -r .id | head -1 \
@@ -134,7 +148,10 @@ Put this in Claude Desktop's `claude_desktop_config.json` or Cursor's `~/.cursor
 | `CANVA_CLIENT_ID`, `CANVA_CLIENT_SECRET` | Used only when the binary has no embedded credentials (source builds) |
 | `CANVACLI_RECORD=1` | Tests only: re-record the HTTP cassettes against live Canva |
 | `--debug` | Logs method, URL, status and duration for each HTTP call to stderr; never bodies or headers |
-| `--json`, `--quiet`, `--no-cache`, `--auto-wait` | Accepted for forward compatibility but not read by any command yet (output is already JSON) |
+| `--quiet` | Drops progress and status lines on stderr (`sync` per-resource lines, login/logout confirmations, the import-as-asset note). Warnings, the login URL and error envelopes still print |
+| `--no-cache` | `<design>` / `<template>` names are resolved through the API instead of the cache (results are still written to the cache). `comments thread` then needs `--design`. Cache-only commands (`search`, `sql`, `comments archive`) and `create --idempotency-key` are unaffected |
+| `--auto-wait` | On a 429, waits for `Retry-After` (1 s if absent, at most 60 s) and retries the request once; a second 429 fails with `rate_limited` |
+| `--json` | Accepted no-op: output is always JSON/NDJSON, there is no human format |
 
 ## Project layout
 

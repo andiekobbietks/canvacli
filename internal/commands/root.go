@@ -5,7 +5,7 @@ import (
 )
 
 var (
-	flagJSON     bool // accepted no-op: output is always JSON; see README "Global flags"
+	flagJSON     bool // accepted no-op: output is always JSON; see README "Configuration"
 	flagNoCache  bool
 	flagQuiet    bool
 	flagAutoWait bool
